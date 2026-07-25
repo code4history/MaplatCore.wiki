@@ -103,6 +103,22 @@ onUnmount: this.app.destroy(); // 現行 API に従い解放
 > 同一 DOM 要素に複数の MaplatApp インスタンスを作成しないでください。
 > 新しいインスタンスを作る前に古いインスタンスを解放してください。
 
+### パターン4: 地図・ソースの直接構築（上級者向け埋め込み）
+
+[MaplatEditor](https://github.com/code4history/MaplatEditor) のプレビュー
+ペインのような、`MaplatApp` を経由せずに地図やタイルソースを直接構築したい
+ホストアプリケーション向けに、下位のビルディングブロックも直接 export
+されています: `MaplatMap`（`MaplatApp` が内部で使う OpenLayers `Map` の
+サブクラス）と `mapSourceFactory`（地図定義から `MaplatSource` を構築する
+ファクトリ関数）、および `MaplatSource` / `BackmapSource` の型定義です。
+これらは、埋め込み先のホストアプリが内部モジュールを deep-import せずに
+地図・ソースを直接構築できるようにするために export されています。これは
+上級者向けのパターンであり、通常の統合には上記パターン1〜3のとおり
+`MaplatApp.createObject()` を使用してください。export されるシンボルの
+詳細は
+[`docs/api/maplat-core.ja.md`](../blob/master/docs/api/maplat-core.ja.md)
+の「上級者向け: 地図・ソースの直接構築」節を参照してください。
+
 ## API シグネチャ参照
 
 完全な API シグネチャ一覧（地図状態・座標系・マーカー・ライン/ベクター・

@@ -100,6 +100,22 @@ onUnmount: this.app.destroy(); // or release per the current API
 > Do not create multiple MaplatApp instances on the same DOM element. Release
 > the old instance before creating a new one.
 
+### Pattern 4: Direct map/source construction (advanced embedding)
+
+For host applications that need to build a map or a tile source without going
+through `MaplatApp` — for example, a preview pane in an authoring tool such as
+[MaplatEditor](https://github.com/code4history/MaplatEditor) — the package
+also exports the lower-level building blocks directly: `MaplatMap` (the
+OpenLayers `Map` subclass `MaplatApp` uses internally) and
+`mapSourceFactory` (the factory function that builds a `MaplatSource` for a
+given map definition), plus the `MaplatSource` / `BackmapSource` type
+definitions. These exist so that embedding hosts can construct maps and
+sources directly instead of deep-importing internal modules. This is an
+advanced pattern; most integrations should use `MaplatApp.createObject()` as
+shown in Patterns 1-3 above. For the exported symbols, see the
+[`docs/api/maplat-core.md` "Advanced: direct map and source construction"](../blob/master/docs/api/maplat-core.md#advanced-direct-map-and-source-construction)
+section.
+
 ## API signature reference
 
 The complete API signature list (instance methods for map state, coordinates,
