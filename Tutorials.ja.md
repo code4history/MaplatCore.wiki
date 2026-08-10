@@ -32,7 +32,8 @@
 <div id="map_div" style="width: 100%; height: 100vh;"></div>
 
 <!-- MaplatCore -->
-<script src="https://cdn.jsdelivr.net/npm/@maplat/core@0.13.2/dist/maplat_core.umd.js"></script>
+<!-- <version> は README のリリースブロックに記載のリリースへ置き換えてください。 -->
+<script src="https://cdn.jsdelivr.net/npm/@maplat/core@<version>/dist/maplat_core.umd.js"></script>
 
 <script>
   var option = {

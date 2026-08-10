@@ -61,7 +61,8 @@ You must load OpenLayers **before** MaplatCore.
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10/ol.css">
 <script src="https://cdn.jsdelivr.net/npm/ol@10/dist/ol.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@maplat/core@0.13.2/dist/maplat_core.umd.js"></script>
+<!-- Replace <version> with the release listed in the README release block. -->
+<script src="https://cdn.jsdelivr.net/npm/@maplat/core@<version>/dist/maplat_core.umd.js"></script>
 
 <div id="map_div"></div>
 <script>

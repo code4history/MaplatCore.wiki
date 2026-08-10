@@ -62,7 +62,8 @@ MaplatCore が公開する MaplatApp API の概念と利用パターン。本ペ
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/ol@10/ol.css">
 <script src="https://cdn.jsdelivr.net/npm/ol@10/dist/ol.js"></script>
 
-<script src="https://cdn.jsdelivr.net/npm/@maplat/core@0.13.2/dist/maplat_core.umd.js"></script>
+<!-- <version> は README のリリースブロックに記載のリリースへ置き換えてください。 -->
+<script src="https://cdn.jsdelivr.net/npm/@maplat/core@<version>/dist/maplat_core.umd.js"></script>
 
 <div id="map_div"></div>
 <script>
