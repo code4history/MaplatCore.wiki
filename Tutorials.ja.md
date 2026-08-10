@@ -11,7 +11,7 @@
 - [1. ブラウザ利用（ES Modules + CDN）](#1-ブラウザ利用es-modules--cdn)
 - [2. バンドラー利用（Vite / TypeScript）](#2-バンドラー利用vite--typescript)
 - [3. イベントハンドリング](#3-イベントハンドリング)
-- [4. POI レイヤー管理](#4-poi-レイヤー管理)
+- [4. POI レイヤ管理](#4-poi-レイヤ管理)
 - [5. ラインとベクター](#5-ラインとベクター)
 - [関連項目](#関連項目)
 
@@ -109,20 +109,56 @@ MaplatApp.createObject(option).then(function (app) {
 - `gps_result` — GPS 位置更新があったときに発火します。
 - `gps_error` — GPS が失敗したときに発火します。
 
-## 4. POI レイヤー管理
+## 4. POI レイヤ管理
 
-Maplat はマーカーを「レイヤー」で管理します。デフォルトレイヤーは `'main'` です。
-追加レイヤーを作成し、表示/非表示を切り替えられます。
+Maplat はマーカーを「レイヤ」で管理します。デフォルトレイヤは `'main'` です。
+追加レイヤを作成し、表示/非表示を切り替えられます。
+
+### アプリ定義でレイヤを宣言する
+
+多くのレイヤは API 呼び出しではなく、アプリ/地図 JSON の `setting.pois` で宣言します。
+推奨する形は **レイヤ参照（ラッパー）** で、POI ソースを指し示しつつ、このアプリでの
+見せ方だけを上書きします。
+
+```json
+{
+  "pois": [
+    "pois/tatebayashi.geojson",
+    {
+      "layer": "pois/stones.geojson",
+      "title": { "en": "Stone monuments", "ja": "石碑" },
+      "icon": "parts/blue_marker.png",
+      "selectedIcon": "parts/red_marker.png",
+      "hide": true
+    }
+  ]
+}
+```
+
+1 つ目の要素は素の**外部URL参照**で、fetch してそのままレイヤへ正規化されます。
+2 つ目は**レイヤ参照**で、同じ fetch と正規化を行った上で `title` / `icon` /
+`selectedIcon` / `hide` を結果のレイヤへ合成します。上書きは同名の
+`FeatureCollection.properties` より優先され、**参照先のファイルは変更されません**。
+別のアプリが同じファイルを参照して別の見せ方をすることもできます。ラッパー内の
+未知キーは `console.warn` を出して破棄されます。
+
+URL の代わりにインライン `FeatureCollection` を直接書くこともできます
+（**地図内定義POI**。`layer` の値としても可）。
+
+2 階層のモデルは [Concepts § POI とレイヤモデル](Concepts.ja#poi-とレイヤモデル)
+を参照してください。
+
+### 実行時にレイヤを作成・切替する
 
 ```javascript
 MaplatApp.createObject(option).then(function (app) {
-  // カスタムレイヤーを追加
+  // カスタムレイヤを追加
   app.addPoiLayer('main2', {
     icon: 'parts/blue_marker.png',
     selected_icon: 'parts/red_marker.png',
   });
 
-  // カスタムレイヤーへマーカーを追加
+  // カスタムレイヤへマーカーを追加
   app.addMarker(
     {
       lng: 141.151995,
@@ -137,7 +173,7 @@ MaplatApp.createObject(option).then(function (app) {
   app.showPoiLayer('main2');
   app.hidePoiLayer('main2');
 
-  // 利用可能なレイヤー ID 一覧を取得
+  // 利用可能なレイヤ ID 一覧を取得
   console.log(app.listPoiLayers());
 });
 ```

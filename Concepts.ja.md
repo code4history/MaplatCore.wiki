@@ -1,6 +1,6 @@
 # 概念解説（日本語）
 
-MaplatCore の背景と理論: 座標変換・ベースマップ切替・POI/レイヤーモデル・
+MaplatCore の背景と理論: 座標変換・ベースマップ切替・POI/レイヤモデル・
 Maplat エコシステム全体との関係。
 
 ## 目次
@@ -8,7 +8,9 @@ Maplat エコシステム全体との関係。
 - [MaplatCore が提供するもの](#maplatcore-が提供するもの)
 - [非線形同相座標変換](#非線形同相座標変換)
 - [ベースマップ切替（OpenLayers / Mapbox GL JS / MapLibre GL JS）](#ベースマップ切替openlayers--mapbox-gl-js--maplibre-gl-js)
-- [POI とレイヤーモデル](#poi-とレイヤーモデル)
+- [POI とレイヤモデル](#poi-とレイヤモデル)
+  - [レイヤ表示属性の 2 階層](#レイヤ表示属性の-2-階層)
+- [帰属とライセンス](#帰属とライセンス)
 - [イベントモデル](#イベントモデル)
 - [Maplat（`@maplat/ui`）との関係](#maplatmaplatuiとの関係)
 - [MaplatTin（`@maplat/tin`）との関係](#maplattinmaplattinとの関係)
@@ -24,7 +26,7 @@ MaplatCore は Maplat ビューアスタックの**コアライブラリ**です
 - 地図・アプリ定義 JSON の読み込み
 - 非線形同相 TIN 変換の計算（または事前計算済みデータの読み込み）
 - OpenLayers 地図の初期化
-- マーカー / ライン / ベクター / POI レイヤー / GPS / イベント API の提供
+- マーカー / ライン / ベクター / POI レイヤ / GPS / イベント API の提供
 
 エンドユーザー向けビューアである [Maplat](https://github.com/code4history/Maplat)
 （`@maplat/ui`）は MaplatCore 上に構築され、PWA シェル・UI コンポーネント・
@@ -66,21 +68,73 @@ dependency）。OpenLayers がラスタタイルソースとビューポート�
 
 **ベクタータイル** については2つのオプション peer dependency をサポートします:
 
-- `mapbox-gl`（`^1.0.0 || ^2.0.0 || ^3.0.0`）— Mapbox ベクタータイル用。
+- `mapbox-gl`（`^2.0.0 || ^3.0.0`）— Mapbox ベクタータイル用。
   `mapboxToken` オプションが必要です。
-- `maplibre-gl`（`^3.0.0 || ^4.0.0`）— MapLibre ベクタータイル用。トークン不要。
+- `maplibre-gl`（`^5.0.0 || ^6.0.0`）— MapLibre ベクタータイル用。トークン不要。
 
 どちらも option オブジェクト（`mapboxgl` / `maplibregl` キー）経由で注入
 されるため、バンドラーは未使用側をツリーシェイクできます。
 
-## POI とレイヤーモデル
+## POI とレイヤモデル
 
-Maplat はポイントデータ（マーカー）を**レイヤー**で管理します。デフォルトレイヤーは
-`'main'` です。各レイヤーは独自のデフォルトアイコン・選択アイコンを持ちます。
-POI レイヤーはベースマップソースから独立しており、どの地図にも重ねられます。
+Maplat はポイントデータ（マーカー）を**レイヤ**で管理します。デフォルトレイヤは
+`'main'` です。各レイヤは独自のデフォルトアイコン・選択アイコンを持ちます。
+POI レイヤはベースマップソースから独立しており、どの地図にも重ねられます。
 
-API は [Tutorials § POI レイヤー管理](Tutorials.ja#4-poi-レイヤー管理) を、
+API は [Tutorials § POI レイヤ管理](Tutorials.ja#4-poi-レイヤ管理) を、
 概念モデルは [API-Reference](API-Reference.ja) を参照してください。
+
+### レイヤ表示属性の 2 階層
+
+表示属性（`hide` / `title` / `icon` / `selectedIcon`）は **2 階層**に存在し、
+その値がどちらの階層から来たのかが意味を持ちます。
+
+| 階層 | 置き場所 | 所有者 |
+|---|---|---|
+| **レイヤ メタデータ**（上位） | POI ソース自身の `FeatureCollection.properties` | POI ソース。参照するすべての地図/アプリで共有されます |
+| **参照ごとの上書き**（下位） | `setting.pois` の**レイヤ参照（ラッパー）**オブジェクト | 参照している地図/アプリのみ |
+
+レイヤ参照（ラッパー）は `setting.pois` の要素で、
+`{ layer: <URL | FeatureCollection>, hide?, title?, icon?, selectedIcon? }`
+の形を取ります。外部ファイルを参照し、表示属性だけをこの地図/アプリで上書きします。
+**参照先の中身は変更されません。**
+
+上書きの規則:
+
+- 上書きは同名の `FeatureCollection.properties` より **優先** されます。
+- 受理するのは上書きキー 4 つのみです。未知キーは **`console.warn` を出して破棄**
+  されます。エラーにはしないため、新しいラッパーを古いリリースでも読めます。
+- `hide: true`（真偽値 `true` のみ）でこの地図/アプリでの既定を非表示にします。
+  `hide: false` や非真偽値は無視され、ソース側の値が残ります。
+- cluster の内部キー（`pois` / `id` / `namespaceID`）はラッパーから上書きできません。
+
+受理される `pois` 形式の一覧は
+[`README.ja.md § POI 仕様`](../blob/master/README.ja.md) に、API レベルの説明は
+[`docs/api/maplat-core.ja.md`](../blob/master/docs/api/maplat-core.ja.md) にあります。
+
+## 帰属とライセンス
+
+Maplat は地図ソースごとに **2 系統の帰属**を独立に保持します。地図画像と、その上に
+描かれるデータとで権利者もライセンスも異なりうるためです。
+
+| 概念 | フィールド | 対になるライセンス欄 | 例 |
+|---|---|---|---|
+| **地図画像帰属** | `attr` | `license`（＋自由記述の `licenseNote`） | `©︎ OpenStreetMap contributors` |
+| **データ帰属** | `dataAttr` | `dataLicense`（＋自由記述の `dataLicenseNote`） | `©︎ OpenStreetMap contributors` |
+
+どちらのフィールドも、素の文字列と多言語オブジェクト
+（`{ "en": "...", "ja": "..." }`）の両方を受け付けます。
+
+2 系統を分けているからこそ、あるライセンスの古地図画像に、別ライセンスの対応点や
+POI データを載せられます。**`ODbL`（Open Database License）は `dataLicense` の値で
+あって `license` の値ではありません。** ビルトインの OpenStreetMap ソースは
+`license: "Custom"` と `dataLicense: "ODbL"` を持ち、`attr` と `dataAttr` の双方に
+`©︎ OpenStreetMap contributors` を設定しています。`Custom` はプリセットのライセンスが
+当てはまらない場合に自由記述欄を使うための値です。
+
+> 旧来の Maplat データファイルでは `attr` が唯一の帰属フィールドでした。`dataAttr` は
+> 後から追加されたもので、これを持たないソースは単に個別のデータ帰属を持たないという
+> 意味です。
 
 ## イベントモデル
 

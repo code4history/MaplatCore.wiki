@@ -112,6 +112,45 @@ Events:
 Maplat manages markers in "layers". The default layer is `'main'`. You can
 create additional layers and toggle their visibility.
 
+### Declaring layers in the app definition
+
+Most layers are not created by API call — they are declared in `setting.pois`
+of the app/map JSON. The recommended form is a **layer ref (wrapper)**, which
+points at a POI source and overrides only how that source is presented in this
+app:
+
+```json
+{
+  "pois": [
+    "pois/tatebayashi.geojson",
+    {
+      "layer": "pois/stones.geojson",
+      "title": { "en": "Stone monuments", "ja": "石碑" },
+      "icon": "parts/blue_marker.png",
+      "selectedIcon": "parts/red_marker.png",
+      "hide": true
+    }
+  ]
+}
+```
+
+The first element is a plain **external URL reference**: it is fetched and
+normalised into a layer as-is. The second is a **layer ref**: the same fetch
+and normalisation happens, and then `title` / `icon` / `selectedIcon` / `hide`
+are merged on top of the resulting layer. The override wins over the
+`FeatureCollection.properties` of the same name, and **the referenced file is
+never modified** — another app may reference the same file and present it
+differently. Unknown keys inside the wrapper are dropped with a
+`console.warn`.
+
+An inline `FeatureCollection` may also be written directly in place of the URL
+(**map-embedded POI**), including as the value of `layer`.
+
+See [Concepts § POI and layer model](Concepts#poi-and-layer-model) for the
+two-level model.
+
+### Creating and toggling layers at runtime
+
 ```javascript
 MaplatApp.createObject(option).then(function (app) {
   // Add a custom layer

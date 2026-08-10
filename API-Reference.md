@@ -41,7 +41,7 @@ The option object passed to `createObject` has several categories of properties:
 
 | Category | Key properties | Purpose |
 |---|---|---|
-| **Map identity** | `startFrom` | Initial map ID |
+| **Map identity** | `startFrom` | Initial map |
 | **DOM target** | `div` | Target div ID (default `'map_div'`) |
 | **External tokens** | `mapboxToken` | Access tokens for Mapbox tile services |
 | **Vector tile engines** | `maplibregl`, `mapboxgl` | Injected globals for vector tile rendering |
