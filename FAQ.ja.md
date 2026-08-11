@@ -37,9 +37,7 @@ MaplatCore はより低レベルな描画ライブラリです。エンドユー
 ライセンス）の下で公開されていました。0.13.2 以降、MaplatCore は
 Apache License 2.0 へ復帰しています。npmjs.com 上では過去版に制限付き
 ライセンス表記が残りますが、これは npm 表示上の制限であり、現在の
-ライセンス問題ではありません。詳細は
-[known-discrepancies](../blob/master/FOSS4G_PREPARE/doc-architecture/known-discrepancies.md)
-を参照してください。
+ライセンス問題ではありません。
 
 ## OpenLayers は必須ですか?
 
