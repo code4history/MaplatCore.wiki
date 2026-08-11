@@ -4,7 +4,7 @@ MaplatCore 上に構築されたデモ・統合事例・導入事例。
 
 ## 目次
 
-- [Maplat（`@maplat/ui`）上のアプリ](#maplatmaplatui-上のアプリ)
+- [Maplat（`@maplat/ui`）上のアプリ](#maplatmaplatui上のアプリ)
 - [講演・発表資料](#講演発表資料)
 - [関連項目](#関連項目)
 

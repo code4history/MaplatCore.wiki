@@ -5,7 +5,7 @@ MaplatCore に関するよくある質問。
 ## 目次
 
 - [商用利用できますか?](#商用利用できますか)
-- [MaplatCore と Maplat（`@maplat/ui`）の違いは?](#maplatcore-と-maplatmaplatui-の違いは)
+- [MaplatCore と Maplat（`@maplat/ui`）の違いは?](#maplatcore-と-maplatmaplatuiの違いは)
 - [過去のバージョンのライセンスは?](#過去のバージョンのライセンスは)
 - [OpenLayers は必須ですか?](#openlayers-は必須ですか)
 - [Node.js（サーバー側）で動きますか?](#nodejsサーバー側で動きますか)
